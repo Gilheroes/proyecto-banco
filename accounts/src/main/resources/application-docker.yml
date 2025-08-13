@@ -1,0 +1,24 @@
+server.port: 8080
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:accounts-db}:${DB_PORT:5432}/${DB_NAME:accountsdb}
+    username: ${DB_USER:accounts}
+    password: ${DB_PASSWORD:accounts}
+  flyway:
+    enabled: false
+    locations: classpath:db.migration
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  kafka:
+    consumer:
+      group-id: accounts
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
+        spring.json.value.default.type: com.bp.accounts.events.ClienteEvent
+        spring.json.use.type.headers: false
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:redpanda:9092}
+
+logging.level.org.flywaydb: info

@@ -1,0 +1,32 @@
+services:
+  clients-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: clientsdb
+      POSTGRES_USER: clients
+      POSTGRES_PASSWORD: clients
+    ports: ["5433:5432"]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U clients -d clientsdb"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes: ["clients_pgdata:/var/lib/postgresql/data"]
+
+  clients-service:
+    build: ./clients-service
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      DB_HOST: clients-db
+      DB_PORT: 5432
+      DB_NAME: clientsdb
+      DB_USER: clients
+      DB_PASSWORD: clients
+      KAFKA_BOOTSTRAP: redpanda:9092
+    depends_on:
+      clients-db: { condition: service_healthy }
+      redpanda:   { condition: service_started }
+    ports: ["8081:8080"]
+
+volumes:
+  clients_pgdata:

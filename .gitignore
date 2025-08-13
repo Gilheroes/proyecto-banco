@@ -1,0 +1,13 @@
+# docker
+**/.dockerignore
+**/target/
+**/build/
+**/.mvn/
+**/mvnw*
+**/.idea/
+**/.project
+**/.classpath
+**/.settings/
+**/*.iml
+# volumes locales
+volumes/
